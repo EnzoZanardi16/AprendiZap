@@ -96,34 +96,17 @@
 
                 <div class="campo-reforco">
 
-                    <label for="nivel">
-                        <strong>Nível de ensino</strong>
+                    <label for="conteudo">
+                        <strong>Conteúdo que precisa de ajuda</strong>
                     </label>
 
-                    <select id="nivel" name="nivel">
-
-                        <option>Selecione seu nível</option>
-                        <option>Ensino Fundamental</option>
-                        <option>Ensino Médio</option>
-                        <option>Ensino Superior</option>
-
-                    </select>
+                    <input
+                        type="text"
+                        id="conteudo"
+                        name="conteudo"
+                    >
 
                 </div>
-
-            </div>
-
-            <div class="campo-reforco campo-inteiro">
-
-                <label for="conteudo">
-                    <strong>Conteúdo que precisa de ajuda</strong>
-                </label>
-
-                <input
-                    type="text"
-                    id="conteudo"
-                    name="conteudo"
-                >
 
             </div>
 
@@ -193,49 +176,58 @@
 
     </div>
 
-    <footer id="rodape">
+     <footer class="rodape">
+    <div class="rodape-conteudo">
 
-        <img
-            src="../Assets/Logo-principal.png"
-            alt="Logo AprendiZap"
-            class="logo-rodape"
-        >
+        <div class="rodape-apresentacao">
+            <img src="../Assets/Logo-principal.png" alt="Logo AprendiZap">
 
-        <div class="rodape-coluna">
-
-            <h3>AprendiZap</h3>
-
-            <p>Professores</p>
-            <p>Disciplinas</p>
-            <p>Reforço</p>
-
+            <p>
+                Conhecimento que conecta. Pessoas que transformam.
+                Uma comunidade para aprender e compartilhar.
+            </p>
         </div>
 
         <div class="rodape-coluna">
+            <h2>Institucional</h2>
 
-            <h3>Informações</h3>
-
-            <p>FAQ</p>
-            <p>Blog</p>
-            <p>Contato</p>
-
+            <a href="index.html#sobre">Conheça o projeto</a>
+            <a href="index.html#faq">Perguntas frequentes</a>
+            <a href="voluntario.html">Como participar</a>
         </div>
 
         <div class="rodape-coluna">
+            <h2>Aprenda</h2>
 
-            <h3>Redes sociais</h3>
-
-            <p>Instagram</p>
-            <p>Facebook</p>
-
+            <a href="conteudos.html">Nossas disciplinas</a>
+            <a href="main_Professores.html">Nossos professores</a>
+            <a href="reforço.html">Solicitar reforço</a>
+            <a href="blog.html">Blog e artigos</a>
         </div>
 
-    </footer>
+        <div class="rodape-coluna">
+            <h2>Informações</h2>
 
-    <script
-        src="https://kit.fontawesome.com/08621cdf64.js"
-        crossorigin="anonymous">
-    </script>
+            <p>
+                Os formulários são demonstrativos. Os dados digitados
+                não são enviados nem armazenados pelo projeto.
+            </p>
+
+            <p>
+                Projeto acadêmico demonstrativo. Perfis, vagas,
+                indicadores e depoimentos são ilustrativos.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="rodape-final">
+        AprendiZap · Projeto acadêmico demonstrativo ·
+        Aprender é melhor quando é para todos.
+    </div>
+</footer>
+
+<script src="https://kit.fontawesome.com/08621cdf64.js" crossorigin="anonymous"></script>
 
 </body>
 
