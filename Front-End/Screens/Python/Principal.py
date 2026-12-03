@@ -6,6 +6,7 @@ local_dir = os.path.dirname(__file__)
 from pageFAQ import PaginaFAQ
 from pageSolicitacao import PaginaSolicitacoes
 from pageListaSolicitacoes import PaginaListaSolicitacoes
+from pageAlterarSolicitacao import PaginaAlterarSolicitacao
 from pageVoluntario import PaginaVoluntario
 from pageBlog import PaginaBlog
 from pageCadastro import PaginaCadastro
@@ -302,6 +303,7 @@ root.rotaprincipal = Principal()
 root.rotafaq = PaginaFAQ()
 root.rotasolitacao = PaginaSolicitacoes()
 root.rotalistagemsolicitacoes = PaginaListaSolicitacoes()
+root.rotaalterarsolicitacao = PaginaAlterarSolicitacao()
 root.rotavoluntario = PaginaVoluntario()
 root.rotablog = PaginaBlog()
 root.rotacadastro = PaginaCadastro()

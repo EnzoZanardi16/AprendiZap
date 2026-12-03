@@ -1,21 +1,14 @@
 import cherrypy
-import sqlite3
 import random
-BANCO = "../../../Back-End/AprendiZap.db"
+import sys
 
-def gerar_usuario_id(cursor):
+sys.path.append("../../../Back-End")
 
-    while True:
+from solicitacao import Solicitacao
 
-        usuario_id = random.randint(0, 999)
 
-        cursor.execute(
-            "SELECT id FROM solicitacoes WHERE usuario_id = ?",
-            (usuario_id,)
-        )
-
-        if cursor.fetchone() is None:
-            return usuario_id
+def gerar_usuario_id():
+    return random.randint(1, 999)
 
 
 class PaginaSolicitacoes():
@@ -249,46 +242,24 @@ class PaginaSolicitacoes():
 
 </html>'''
         if cherrypy.request.method == "POST":
+            solicitacao = Solicitacao()
+            solicitacao.set_nome(nome)
+            solicitacao.set_email(email)
+            solicitacao.set_disciplina(disciplina)
+            solicitacao.set_conteudo(conteudo)
+            solicitacao.set_data(data)
+            solicitacao.set_horario(horario)
+            solicitacao.set_detalhes(descricao)
+            solicitacao.set_usuario_id(gerar_usuario_id())
 
-            
-            conexao = sqlite3.connect(BANCO)
-            cursor = conexao.cursor()
+            if solicitacao.gravar() > 0:
+                retorno = '<script>alert("Solicitação enviada com sucesso!");</script>'
+            else:
+                retorno = "<p>Não foi possível enviar a solicitação.</p>"
 
-         
-            usuario_id = gerar_usuario_id(cursor)
-
-            
-            cursor.execute("""
-                INSERT INTO solicitacoes (
-                    sol_nome,
-                    sol_email,
-                    sol_disciplina,
-                    sol_conteudo,
-                    sol_data,
-                    sol_horario,
-                    sol_detalhes,
-                    usuario_id
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                nome,
-                email,
-                disciplina,
-                conteudo,
-                data,
-                horario,
-                descricao, usuario_id
-            ))
-
-            conexao.commit()
-
-            
-            conexao.close()
-
-            
             html = html.replace(
                 "</body>",
-                "<p>Solicitação enviada com sucesso!</p></body>"
+                f"{retorno}</body>"
             )
 
         return html

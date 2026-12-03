@@ -1,106 +1,140 @@
 import html
-import sqlite3
+import sys
 
 import cherrypy
 
+sys.path.append("../../../Back-End")
 
-BANCO = "../../../Back-End/AprendiZap.db"
+from solicitacao import Solicitacao
 
 
 class PaginaListaSolicitacoes:
     topo = open("../cabeçalho.html", encoding="utf-8").read()
+    rota = "/rotalistagemsolicitacoes/"
 
     @cherrypy.expose()
-    def index(self):
-        conexao = sqlite3.connect(BANCO)
-        try:
-            cursor = conexao.cursor()
-            cursor.execute("""
-                SELECT id, sol_nome, sol_email, sol_disciplina, sol_conteudo,
-                       sol_data, sol_horario, sol_detalhes, usuario_id
-                FROM solicitacoes
-                ORDER BY id
-            """)
-            solicitacoes = cursor.fetchall()
-        finally:
-            conexao.close()
+    def index(self, sucesso=None):
+        return self.montarTabela(sucesso)
 
-        linhas = ""
-        for solicitacao in solicitacoes:
-            valores = "".join(
-                "<td>" + (html.escape(str(valor)) if valor is not None else "") + "</td>"
-                for valor in solicitacao
-            )
-            linhas += (
-                "<tr>"
-                + valores
-                + '<td class="acoes">'
-                + '<a href="#" class="alterar">Alterar</a>'
-                + '<a href="#" class="excluir">Excluir</a>'
-                + "</td></tr>"
-            )
+    def montarTabela(self, sucesso=None):
+        htmlPagina = self.inicioHtml("Solicitações") + '''
+    <main class="conteudo-solicitacoes">
+        <h1>Solicitações de reforço</h1>
+        <div class="tabela-solicitacoes">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Disciplina</th>
+                        <th>Conteúdo</th>
+                        <th>Data</th>
+                        <th>Horário</th>
+                        <th>Detalhes</th>
+                        <th>ID do usuário</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+'''
+        dados = Solicitacao().obterSolicitacoes()
 
-        if not linhas:
-            linhas = '<tr><td colspan="10">Nenhuma solicitação cadastrada.</td></tr>'
+        if not dados:
+            htmlPagina += '<tr><td colspan="10">Nenhuma solicitação cadastrada.</td></tr>'
 
-        return self.topo + f'''<!DOCTYPE html>
+        for solicitacao in dados:
+            idSolicitacao = html.escape(str(solicitacao["id"]), quote=True)
+            htmlPagina += f'''
+                    <tr>
+                        <td>{self.escapar(solicitacao["id"])}</td>
+                        <td>{self.escapar(solicitacao["sol_nome"])}</td>
+                        <td>{self.escapar(solicitacao["sol_email"])}</td>
+                        <td>{self.escapar(solicitacao["sol_disciplina"])}</td>
+                        <td>{self.escapar(solicitacao["sol_conteudo"])}</td>
+                        <td>{self.escapar(solicitacao["sol_data"])}</td>
+                        <td>{self.escapar(solicitacao["sol_horario"])}</td>
+                        <td>{self.escapar(solicitacao["sol_detalhes"])}</td>
+                        <td>{self.escapar(solicitacao["usuario_id"])}</td>
+                        <td class="acoes">
+                            <a class="botao-alterar" href="/rotaalterarsolicitacao/?id={idSolicitacao}">Alterar</a>
+                            <form action="{self.rota}excluirSolicitacao" method="post">
+                                <input type="hidden" name="id" value="{idSolicitacao}">
+                                <button class="botao-excluir" type="submit">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+'''
+
+        htmlPagina += '''
+                </tbody>
+            </table>
+        </div>
+    </main>
+'''
+        mensagens = {
+            "alteracao": "Solicitação alterada com sucesso!",
+            "exclusao": "Solicitação excluída com sucesso!",
+        }
+        if sucesso in mensagens:
+            htmlPagina += f'<script>alert("{mensagens[sucesso]}");</script>'
+
+        return htmlPagina + self.fimHtml()
+
+    @cherrypy.expose()
+    def excluirSolicitacao(self, id):
+        if cherrypy.request.method != "POST":
+            raise cherrypy.HTTPError(405, "Use o botão para excluir a solicitação.")
+
+        idSolicitacao = self.converterId(id)
+        if idSolicitacao is None:
+            return self.mensagem("ID de solicitação inválido.")
+
+        solicitacao = Solicitacao()
+        solicitacao.set_id(idSolicitacao)
+        if solicitacao.excluir() == 0:
+            return self.mensagem("Não foi possível excluir a solicitação.")
+
+        raise cherrypy.HTTPRedirect(self.rota + "?sucesso=exclusao")
+
+    def inicioHtml(self, titulo):
+        return f'''<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AprendiZap | Solicitações</title>
+    <title>AprendiZap | {html.escape(titulo)}</title>
     <link rel="stylesheet" href="/Styles/style.css">
-    <style>
-        .tabela-solicitacoes {{
-            margin: 32px auto;
-            max-width: 95%;
-            overflow-x: auto;
-        }}
-        table {{
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }}
-        th, td {{
-            padding: 10px;
-            border: 1px solid #ccc;
-            text-align: left;
-            vertical-align: top;
-        }}
-        th {{
-            background: #00072C;
-            color: white;
-        }}
-        .acoes {{
-            white-space: nowrap;
-        }}
-        .acoes a {{
-            margin-right: 8px;
-        }}
-    </style>
+    <link rel="stylesheet" href="/Styles/solicitacoes.css">
 </head>
 <body>
-    <main class="tabela-solicitacoes">
-        <h1>Solicitações de reforço</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nome</th>
-                    <th>E-mail</th>
-                    <th>Disciplina</th>
-                    <th>Conteúdo</th>
-                    <th>Data</th>
-                    <th>Horário</th>
-                    <th>Detalhes</th>
-                    <th>ID do usuário</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                {linhas}
-            </tbody>
-        </table>
-    </main>
+{self.topo}'''
+
+    @staticmethod
+    def fimHtml():
+        return '''<script src="https://kit.fontawesome.com/08621cdf64.js" crossorigin="anonymous"></script>
 </body>
 </html>'''
+
+    def mensagem(self, texto):
+        return (
+            self.inicioHtml("Solicitações")
+            + '<main class="conteudo-solicitacoes"><p>'
+            + html.escape(texto)
+            + f'</p><a class="botao-voltar" href="{self.rota}">Voltar</a></main>'
+            + self.fimHtml()
+        )
+
+    @staticmethod
+    def escapar(valor):
+        if valor is None:
+            return ""
+        return html.escape(str(valor))
+
+    @staticmethod
+    def converterId(valor):
+        try:
+            idSolicitacao = int(valor)
+        except (TypeError, ValueError):
+            return None
+        return idSolicitacao if idSolicitacao > 0 else None

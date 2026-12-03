@@ -1,0 +1,98 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f5f7fc;
+    color: #111936;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#Cabecalho {
+    position: static;
+}
+
+.conteudo-solicitacoes,
+.formulario-solicitacao {
+    width: 95%;
+    margin: 35px auto;
+}
+
+.conteudo-solicitacoes h1,
+.formulario-solicitacao h1 {
+    margin-bottom: 20px;
+    color: #00072c;
+}
+
+.tabela-solicitacoes {
+    overflow-x: auto;
+}
+
+.tabela-solicitacoes table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.tabela-solicitacoes th,
+.tabela-solicitacoes td {
+    padding: 10px;
+    border: 1px solid #cbd2e2;
+    text-align: left;
+    vertical-align: top;
+}
+
+.tabela-solicitacoes th {
+    background: #00072c;
+    color: #fff;
+}
+
+.acoes {
+    white-space: nowrap;
+}
+
+.acoes form {
+    display: inline;
+}
+
+.botao-alterar,
+.botao-excluir,
+.formulario-solicitacao button,
+.botao-voltar {
+    display: inline-block;
+    margin: 3px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 4px;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.botao-alterar,
+.formulario-solicitacao button,
+.botao-voltar {
+    background: #123fa3;
+}
+
+.botao-excluir {
+    background: #a32626;
+}
+
+.formulario-solicitacao form {
+    max-width: 650px;
+}
+
+.formulario-solicitacao label {
+    display: block;
+    margin: 12px 0 5px;
+}
+
+.formulario-solicitacao input,
+.formulario-solicitacao textarea {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #aeb8cc;
+    border-radius: 4px;
+}
